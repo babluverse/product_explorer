@@ -428,3 +428,34 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Selection ── */
+::selection {
+  background-color: rgba(108, 99, 255, 0.2);
+  color: var(--text);
+}
+
+/* ── Filter scroll hide scrollbar ── */
+.filter-section {
+  scrollbar-width: none;
+}
+
+.filter-section::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Card stagger animation fix ── */
+.product-card {
+  opacity: 0;
+  animation: fadeIn 0.35s ease forwards;
+}
+
+/* ── Retry button active ── */
+#retry-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Search clear feel ── */
+#search-input::-webkit-search-cancel-button {
+  display: none;
+}
