@@ -70,8 +70,16 @@ function renderProducts(products) {
   showProducts();
 }
 
-// ── Fetch Products ──
+// ── Fetch Products (with Cache) ──
 async function fetchProducts() {
+  const cached = loadFromCache();
+
+  if (cached) {
+    allProducts = cached;
+    renderProducts(allProducts);
+    return;
+  }
+
   showSkeleton();
 
   try {
@@ -83,6 +91,7 @@ async function fetchProducts() {
 
     const data = await response.json();
     allProducts = data;
+    saveToCache(allProducts);
     renderProducts(allProducts);
 
   } catch (error) {
@@ -131,3 +140,29 @@ filterButtons.forEach(btn => {
     applyFilters();
   });
 });
+
+// ── LocalStorage Cache ──
+const CACHE_KEY = 'product_explorer_cache';
+const CACHE_TIME_KEY = 'product_explorer_cache_time';
+const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
+
+function saveToCache(data) {
+  localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
+}
+
+function loadFromCache() {
+  const cached = localStorage.getItem(CACHE_KEY);
+  const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+
+  if (!cached || !cachedTime) return null;
+
+  const isExpired = Date.now() - parseInt(cachedTime) > CACHE_DURATION;
+  if (isExpired) {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(CACHE_TIME_KEY);
+    return null;
+  }
+
+  return JSON.parse(cached);
+}
