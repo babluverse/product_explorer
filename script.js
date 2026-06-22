@@ -13,6 +13,32 @@ let activeCategory = 'all';
 // ── API URL ──
 const API_URL = 'https://fakestoreapi.com/products';
 
+// ── LocalStorage Cache ──
+const CACHE_KEY = 'product_explorer_cache';
+const CACHE_TIME_KEY = 'product_explorer_cache_time';
+const CACHE_DURATION = 10 * 60 * 1000;
+
+function saveToCache(data) {
+  localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
+}
+
+function loadFromCache() {
+  const cached = localStorage.getItem(CACHE_KEY);
+  const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+
+  if (!cached || !cachedTime) return null;
+
+  const isExpired = Date.now() - parseInt(cachedTime) > CACHE_DURATION;
+  if (isExpired) {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(CACHE_TIME_KEY);
+    return null;
+  }
+
+  return JSON.parse(cached);
+}
+
 // ── Show / Hide Helpers ──
 function showSkeleton() {
   skeletonGrid.removeAttribute('hidden');
@@ -100,12 +126,6 @@ async function fetchProducts() {
   }
 }
 
-// ── Event Listeners ──
-retryBtn.addEventListener('click', fetchProducts);
-
-// ── Init ──
-fetchProducts();
-
 // ── Filter Logic ──
 function getFilteredProducts() {
   const query = searchInput.value.trim().toLowerCase();
@@ -128,10 +148,9 @@ function applyFilters() {
   renderProducts(filtered);
 }
 
-// ── Search Event ──
+// ── Event Listeners ──
 searchInput.addEventListener('input', applyFilters);
 
-// ── Category Filter Event ──
 filterButtons.forEach(btn => {
   btn.addEventListener('click', () => {
     filterButtons.forEach(b => b.classList.remove('active'));
@@ -141,28 +160,7 @@ filterButtons.forEach(btn => {
   });
 });
 
-// ── LocalStorage Cache ──
-const CACHE_KEY = 'product_explorer_cache';
-const CACHE_TIME_KEY = 'product_explorer_cache_time';
-const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
+retryBtn.addEventListener('click', fetchProducts);
 
-function saveToCache(data) {
-  localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-  localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
-}
-
-function loadFromCache() {
-  const cached = localStorage.getItem(CACHE_KEY);
-  const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
-
-  if (!cached || !cachedTime) return null;
-
-  const isExpired = Date.now() - parseInt(cachedTime) > CACHE_DURATION;
-  if (isExpired) {
-    localStorage.removeItem(CACHE_KEY);
-    localStorage.removeItem(CACHE_TIME_KEY);
-    return null;
-  }
-
-  return JSON.parse(cached);
-}
+// ── Init ──
+fetchProducts();
