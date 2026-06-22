@@ -96,3 +96,38 @@ retryBtn.addEventListener('click', fetchProducts);
 
 // ── Init ──
 fetchProducts();
+
+// ── Filter Logic ──
+function getFilteredProducts() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  return allProducts.filter(product => {
+    const matchesCategory =
+      activeCategory === 'all' || product.category === activeCategory;
+
+    const matchesSearch =
+      product.title.toLowerCase().includes(query) ||
+      product.category.toLowerCase().includes(query);
+
+    return matchesCategory && matchesSearch;
+  });
+}
+
+// ── Apply Filters ──
+function applyFilters() {
+  const filtered = getFilteredProducts();
+  renderProducts(filtered);
+}
+
+// ── Search Event ──
+searchInput.addEventListener('input', applyFilters);
+
+// ── Category Filter Event ──
+filterButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCategory = btn.dataset.category;
+    applyFilters();
+  });
+});
